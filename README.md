@@ -8,6 +8,7 @@
 - [Архітектура і модель даних](docs/architecture.md)
 - [Інженерні стандарти](standards/README.md)
 - [ADR про структуру застосунку](adr/0001-module-boundaries.md)
+- [Аудит і результати перевірок](tasks/01/verification.md)
 - [Вхід і уточнення для AI](ai/01/input.md)
 
 ## Локальний запуск

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createApp } from '../src/app.js';
 
 test(
-  'running application responds to the health check',
+  'start address opens the health check',
   { timeout: 5000 },
   async (context) => {
     const server = createApp();
@@ -24,8 +24,11 @@ test(
     const address = server.address();
     assert.ok(address && typeof address !== 'string');
 
-    const response = await fetch(`http://127.0.0.1:${address.port}/health`);
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+    const response = await fetch(`${baseUrl}/`);
+
     assert.equal(response.status, 200);
+    assert.equal(response.url, `${baseUrl}/health`);
     assert.deepEqual(await response.json(), { status: 'ok' });
   },
 );

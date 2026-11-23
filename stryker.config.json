@@ -1,0 +1,11 @@
+{
+  "mutate": ["src/modules/bookings/rules.js"],
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "node --test test/unit/booking-rules.test.js"
+  },
+  "coverageAnalysis": "off",
+  "concurrency": 2,
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "ignorePatterns": [".idea", "dist", "reports", "coverage"]
+}

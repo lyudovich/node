@@ -22,10 +22,14 @@
     "db:seed": "node scripts/db.js seed",
     "db:down": "docker compose down",
     "demo:postman": "node scripts/demo-postman.js",
-    "demo:postman:postgres": "node scripts/demo-postman.js --postgres"
+    "demo:postman:postgres": "node scripts/demo-postman.js --postgres",
+    "test:unit": "node --test test/unit/booking-rules.test.js",
+    "test:coverage": "node --experimental-test-coverage --test test/unit/booking-rules.test.js",
+    "mutation": "stryker run"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@stryker-mutator/core": "9.6.1",
     "@types/node": "20.19.19",
     "@types/pg": "8.23.1",
     "eslint": "10.15.0",

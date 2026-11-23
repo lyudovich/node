@@ -9,8 +9,12 @@ import { json, readBody } from './response.js';
 /** @import { IncomingMessage, ServerResponse } from 'node:http' */
 /** @typedef {(req: IncomingMessage, res: ServerResponse, url: URL) => Promise<void>} Route */
 
-/** @param {import('../contracts.js').Repositories} repositories @param {() => number} clock */
-export function createRoutes(repositories, clock) {
+/**
+ * @param {import('../contracts.js').Repositories} repositories
+ * @param {() => number} clock
+ * @param {{ commitSha: string | null; checkReady?: () => Promise<unknown> }} deployment
+ */
+export function createRoutes(repositories, clock, { commitSha, checkReady }) {
   const accounts = createAccountService(repositories.accounts, clock);
   const bookings = createBookingService(repositories.bookings, clock);
   const settings = createSettingsService(repositories.settings);
@@ -56,7 +60,13 @@ export function createRoutes(repositories, clock) {
       return;
     }
     if (key === 'GET /health') {
+      await checkReady?.();
       json(res, 200, { status: 'ok' });
+      return;
+    }
+    if (key === 'GET /version') {
+      res.setHeader('Cache-Control', 'no-store');
+      json(res, 200, { sha: commitSha });
       return;
     }
     if (key === 'POST /api/session') {

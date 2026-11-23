@@ -5,13 +5,23 @@ import { createMemoryRepositories } from './repositories/memory.js';
 import { currentContext, runProcess } from './runtime/context.js';
 import { createLogger } from './runtime/logger.js';
 
-/** @param {{ repositories?: import('./contracts.js').Repositories; clock?: () => number; logger?: import('./contracts.js').Logger }} [options] */
+/**
+ * @param {{
+ *   repositories?: import('./contracts.js').Repositories;
+ *   clock?: () => number;
+ *   logger?: import('./contracts.js').Logger;
+ *   commitSha?: string | null;
+ *   checkReady?: () => Promise<unknown>;
+ * }} [options]
+ */
 export function createApp({
   repositories = createMemoryRepositories(),
   clock = Date.now,
   logger = createLogger(),
+  commitSha = null,
+  checkReady,
 } = {}) {
-  const route = createRoutes(repositories, clock);
+  const route = createRoutes(repositories, clock, { commitSha, checkReady });
   return createServer((request, response) => {
     void runProcess(async () => {
       const context = currentContext();

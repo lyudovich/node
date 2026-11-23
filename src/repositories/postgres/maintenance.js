@@ -43,9 +43,9 @@ export async function migrate(db) {
 }
 
 /** @param {Database} db */
-export function seed(db) {
+export function seed(db, accounts = hashedDemoAccounts()) {
   return db.transaction(async (client) => {
-    for (const user of hashedDemoAccounts()) {
+    for (const user of accounts) {
       await db.sql('seed.account', client)`
         INSERT INTO accounts (id, email, role, password_hash)
         VALUES (${user.id}, ${user.email}, ${user.role}, ${user.passwordHash}) ON CONFLICT (id) DO NOTHING`;

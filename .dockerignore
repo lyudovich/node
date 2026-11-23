@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!src/
+!src/**
+!db/
+!db/migrations/
+!db/migrations/**
+!scripts/
+!scripts/db.js

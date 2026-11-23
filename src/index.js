@@ -1,6 +1,9 @@
+import { readFile } from 'node:fs/promises';
 import process from 'node:process';
+import { URL } from 'node:url';
 import { createApp } from './app.js';
 import { openDatabase, sqlState } from './repositories/postgres/database.js';
+import { migrate } from './repositories/postgres/maintenance.js';
 import { postgresRepositories } from './repositories/postgres/repositories.js';
 import { runProcess } from './runtime/context.js';
 import { createLogger } from './runtime/logger.js';
@@ -9,13 +12,34 @@ const host = process.env.HOST ?? '127.0.0.1';
 const port = Number(process.env.PORT ?? 3000);
 const logger = createLogger();
 const memory = process.argv.includes('--memory');
+const migrateOnStart = process.argv.includes('--migrate');
+
+async function readRevision() {
+  try {
+    return (
+      await readFile(new URL('../REVISION', import.meta.url), 'utf8')
+    ).trim();
+  } catch (error) {
+    if (sqlState(error) !== 'ENOENT') throw error;
+    return null;
+  }
+}
 
 await runProcess(async () => {
   const db = memory ? null : openDatabase(logger);
   try {
+    if (migrateOnStart && (!db || !process.env.DATABASE_URL)) {
+      logger.error('app.start_configuration', {
+        reason: 'DATABASE_URL required for migrations',
+      });
+      throw new Error('DATABASE_URL is required for startup migrations.');
+    }
     await db?.ready();
+    if (migrateOnStart && db) await migrate(db);
     const app = createApp({
       logger,
+      commitSha: await readRevision(),
+      checkReady: db?.ready,
       repositories: db ? postgresRepositories(db) : undefined,
     });
     app.once('error', (error) => {

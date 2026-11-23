@@ -31,9 +31,10 @@ export const demoRooms = [
   { id: 'room-201', number: '201' },
 ];
 
-export function hashedDemoAccounts() {
-  return demoAccounts.map(({ password, ...account }) => ({
+/** @param {string[]} [passwords] */
+export function hashedDemoAccounts(passwords) {
+  return demoAccounts.map(({ password, ...account }, index) => ({
     ...account,
-    passwordHash: hashPassword(password),
+    passwordHash: hashPassword(passwords?.[index] ?? password),
   }));
 }

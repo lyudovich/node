@@ -1,0 +1,23 @@
+name: hotel-booking-lab02
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: hotel_booking_lab02
+      POSTGRES_USER: hotel_booking
+      POSTGRES_PASSWORD: hotel_booking_dev
+    ports:
+      - '127.0.0.1:${HOTEL_DB_PORT:-55432}:5432'
+    volumes:
+      - booking-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -U hotel_booking -d hotel_booking_lab02',
+        ]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+volumes:
+  booking-data:

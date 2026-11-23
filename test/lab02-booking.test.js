@@ -1,18 +1,30 @@
 import assert from 'node:assert/strict';
+import process from 'node:process';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { createApp } from '../src/app.js';
+import { openDatabase } from '../src/repositories/postgres/database.js';
+import { postgresRepositories } from '../src/repositories/postgres/repositories.js';
+import { runProcess } from '../src/runtime/context.js';
 import { createLogger } from '../src/runtime/logger.js';
 
+const databaseUrl = process.env.LAB02_TEST_DATABASE_URL;
+
 test(
-  'parallel requests, replay and the inclusive cancellation deadline',
-  { timeout: 10000 },
+  'parallel requests, replay and the inclusive cancellation deadline on ' +
+    (databaseUrl ? 'PostgreSQL' : 'static data'),
+  { timeout: 15000 },
   async (context) => {
     let now = Date.parse('2039-02-17T11:00:00Z');
     const lines = [];
+    const logger = createLogger((line) => lines.push(JSON.parse(line)));
+    const database = databaseUrl ? openDatabase(logger, databaseUrl) : null;
+    if (database) context.after(() => database.close());
+    await runProcess(async () => database?.ready());
     const app = createApp({
       clock: () => now,
-      logger: createLogger((line) => lines.push(JSON.parse(line))),
+      logger,
+      repositories: database ? postgresRepositories(database) : undefined,
     });
     context.after(() => new Promise((resolve) => app.close(resolve)));
     app.listen(0, '127.0.0.1');
@@ -65,6 +77,9 @@ test(
     const winnerToken = tokens[winner];
     assert.notEqual(competing[0].processId, competing[1].processId);
 
+    const listWithOne = await request('/api/bookings', 'GET', winnerToken);
+    assert.equal(listWithOne.data.bookings.length, 1);
+
     const secondStay = { ...stay, roomId: 'room-102' };
     const duplicates = await Promise.all(
       [1, 2].map(() =>
@@ -73,6 +88,41 @@ test(
     );
     assert.deepEqual(duplicates.map(({ status }) => status).sort(), [200, 201]);
     assert.equal(duplicates[0].data.booking.id, duplicates[1].data.booking.id);
+
+    const listWithTwo = await request('/api/bookings', 'GET', winnerToken);
+    assert.equal(listWithTwo.data.bookings.length, 2);
+    if (database) {
+      const operations = (id) =>
+        lines
+          .filter(
+            (line) =>
+              line.businessProcessId === id && line.event === 'db.query.start',
+          )
+          .map((line) => line.operation);
+      for (const list of [listWithOne, listWithTwo]) {
+        assert.deepEqual(operations(list.processId), [
+          'sessions.actor',
+          'bookings.list',
+        ]);
+      }
+      assert.ok(
+        lines.some(
+          (line) =>
+            line.businessProcessId === first.processId &&
+            line.operation === 'bookings.insert' &&
+            line.event === 'db.query.success',
+        ),
+      );
+      const loser = competing.find(({ status }) => status === 409);
+      assert.ok(
+        lines.some(
+          (line) =>
+            line.businessProcessId === loser.processId &&
+            line.operation === 'transaction.rollback' &&
+            line.event === 'db.query.success',
+        ),
+      );
+    }
 
     const deadline = first.data.booking.cancellationDeadlineAt;
     assert.equal(deadline, '2039-02-17T12:00:00.000Z');

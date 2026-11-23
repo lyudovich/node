@@ -34,16 +34,27 @@ try {
       ')',
   );
 
+  const isWindows = process.platform === 'win32';
+
   const cli = spawn(
-    process.platform === 'win32' ? 'postman.exe' : 'postman',
-    [
-      'collection',
-      'run',
-      'postman/hotel-booking-lab-02.postman_collection.json',
-      '--env-var',
-      'baseUrl=' + baseUrl,
-      '--no-report-events',
-    ],
+    isWindows ? 'cmd.exe' : 'postman',
+    isWindows
+      ? [
+          '/d',
+          '/s',
+          '/c',
+          'postman.cmd collection run postman/hotel-booking-lab-02.postman_collection.json --env-var baseUrl=' +
+            baseUrl +
+            ' --no-report-events',
+        ]
+      : [
+          'collection',
+          'run',
+          'postman/hotel-booking-lab-02.postman_collection.json',
+          '--env-var',
+          'baseUrl=' + baseUrl,
+          '--no-report-events',
+        ],
     { stdio: 'inherit', windowsHide: true },
   );
   const [exitCode] = await once(cli, 'exit');

@@ -2,6 +2,43 @@
 
 Навчальний застосунок для невеликого готелю. Гість бронює конкретний номер на вибрані ночі й керує своїми бронюваннями в особистому кабінеті. Адміністратор бачить бронювання та налаштовує строк скасування.
 
+## Запуск колекції Postman
+
+### Статичні дані
+
+```powershell
+npm.cmd ci
+npm.cmd run demo:postman
+```
+
+Команда сама запускає API на вільному локальному порту, виконує колекцію й завершує сервер. Успішний прогін має **20 перевірок і 0 помилок**. Підказка `postman login` стосується публікації звіту в хмарі.
+
+### PostgreSQL
+
+```powershell
+npm.cmd run db:up
+npm.cmd run db:migrate
+npm.cmd run db:seed
+npm.cmd run demo:postman:postgres
+```
+
+Postman виконує ті самі 20 перевірок. Після прогону API завершується автоматично. Команда `npm.cmd run db:down` зупиняє PostgreSQL і зберігає дані в томі Docker.
+
+## Ручний запуск для перегляду логів
+
+```powershell
+$env:PORT = '3012'
+npm.cmd run start:memory
+```
+
+Для PostgreSQL підготуй БД за попереднім розділом і заміни останній рядок на `npm.cmd start`. Перевірка готовності за [`/health`](http://127.0.0.1:3012/health). Очікувана відповідь — `{"status":"ok"}`.
+
+```powershell
+postman collection run postman/hotel-booking-lab-02.postman_collection.json --no-report-events
+```
+
+Команда `npm.cmd run verify` запускає перевірку форматування, лінтер, тести й збірку.
+
 ## Лабораторна 1
 
 - [Специфікація](tasks/01/spec.md)
@@ -18,17 +55,3 @@
 - [Перевірки й аудит](tasks/02/verification.md)
 - [Колекція Postman](postman/hotel-booking-lab-02.postman_collection.json)
 - [ADR про базу даних](adr/0002-postgres-and-sql.md) і [контекст запиту](adr/0003-request-context.md)
-
-Для запуску HTTP API з PostgreSQL виконай кроки з інструкції другої роботи.
-
-## Швидкий запуск на статичних даних
-
-Потрібні Git, npm і сумісний Node.js (20 від 20.19, 22 від 22.13 або 24+). Команда `npm ci` встановлює залежності та підключає версійовані Git hooks.
-
-```sh
-npm ci
-npm run verify
-npm run start:memory
-```
-
-Відкрий [стартову адресу](http://127.0.0.1:3000/). Вона перенаправить на [`/health`](http://127.0.0.1:3000/health), де каркас повертає `{"status":"ok"}`. На Windows у PowerShell можна викликати `npm.cmd`, якщо виконання `npm.ps1` обмежено.

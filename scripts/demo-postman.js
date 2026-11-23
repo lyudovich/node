@@ -1,6 +1,6 @@
-import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import process from 'node:process';
+import { runPostmanCollection } from './postman-collection.js';
 import { createApp } from '../src/app.js';
 import { openDatabase } from '../src/repositories/postgres/database.js';
 import { postgresRepositories } from '../src/repositories/postgres/repositories.js';
@@ -34,20 +34,7 @@ try {
       ')',
   );
 
-  const cli = spawn(
-    process.platform === 'win32' ? 'postman.exe' : 'postman',
-    [
-      'collection',
-      'run',
-      'postman/hotel-booking-lab-02.postman_collection.json',
-      '--env-var',
-      'baseUrl=' + baseUrl,
-      '--no-report-events',
-    ],
-    { stdio: 'inherit', windowsHide: true },
-  );
-  const [exitCode] = await once(cli, 'exit');
-  process.exitCode = exitCode ?? 1;
+  process.exitCode = await runPostmanCollection(baseUrl);
 } catch (error) {
   if (error.code === 'ENOENT') {
     console.error(

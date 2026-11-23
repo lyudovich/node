@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "test": "node --test",
+    "test": "node --test test",
     "build": "tsc --project tsconfig.build.json",
     "verify": "npm run format:check && npm run lint && npm test && npm run build",
     "verify:staged": "node scripts/verify-staged.js",
@@ -25,7 +25,8 @@
     "demo:postman:postgres": "node scripts/demo-postman.js --postgres",
     "test:unit": "node --test test/unit/booking-rules.test.js",
     "test:coverage": "node --experimental-test-coverage --test test/unit/booking-rules.test.js",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "test:lab03": "node scripts/run-lab03.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

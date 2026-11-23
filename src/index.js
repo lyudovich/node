@@ -23,12 +23,15 @@ await runProcess(async () => {
       void db?.close();
       process.exitCode = 1;
     });
-    app.listen(port, host, () =>
+    app.listen(port, host, () => {
+      const address = /** @type {import('node:net').AddressInfo} */ (
+        app.address()
+      );
       logger.info('app.listening', {
-        url: 'http://' + host + ':' + port,
+        url: 'http://' + host + ':' + address.port,
         mode: memory ? 'memory' : 'postgres',
-      }),
-    );
+      });
+    });
     if (db) {
       for (const signal of ['SIGTERM', 'SIGINT']) {
         process.once(signal, () => app.close(() => void db.close()));

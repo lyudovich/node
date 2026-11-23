@@ -33,31 +33,53 @@ Invoke-RestMethod http://127.0.0.1:13004/version
 docker @stage down --volumes
 ```
 
-Команда видаляє тестові дані проєкту `hotel-booking-lab04`. Для перевірки початкового наповнення запусти стейджинг знову та виконай команди з наступного розділу в оболонці `docker @stage exec api bash`.
+Команда видаляє тестові дані проєкту `hotel-booking-lab04`. Для окремого seed на локальному стейджингу відкрий `docker @stage exec api bash`, задай три змінні `STAGING_GUEST_PASSWORD`, `STAGING_GUEST2_PASSWORD`, `STAGING_ADMIN_PASSWORD` і виконай `node scripts/db.js seed:staging`. Внутрішній `DATABASE_URL` уже задано в контейнері.
 
 ## GitHub і Render
 
 1. Для лабораторної 4 створи PR у `main` після включення робіт 1–3 до базової гілки. Workflow виконує `Conventional Commits`, `Build and tests` та `Runtime image`. Для push у `main` перевірка заголовків PR пропускається. Повторно перевіряються код, тести й образ фактичного коміту в `main`.
-2. У GitHub відкрий **Settings → Rules → Rulesets → New ruleset → Import a ruleset** та імпортуй [main.json](../../.github/rulesets/main.json). Переконайся, що правило активне й застосоване до `main`, а три required checks належать GitHub Actions. Для приватного репозиторію потрібна підтримка правил вибраним планом GitHub. [Імпорт правил GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository)
-3. Після мерджу роботи 4 під’єднай GitHub до Render і створи Blueprint із `main`, яка вже містить [render.yaml](../../render.yaml). Після початкового деплою використай окремий демонстраційний PR для перевірки блокування мерджу й автоматичного оновлення публічного стейджингу. У Blueprint вибрано платні обчислювальні плани вебсервісу та БД. [Render Blueprints](https://render.com/docs/infrastructure-as-code)
+2. У GitHub відкрий **Settings → Rules → Rulesets → New ruleset → Import a ruleset** та імпортуй [main.json](../../.github/rulesets/main.json). Переконайся, що правило активне й застосоване до `main`, а три required checks належать GitHub Actions. На GitHub Free правила гілок доступні в публічному репозиторії. [Доступність Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) · [Імпорт правил GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository)
+3. Після мерджу роботи 4 під’єднай GitHub до Render і створи Blueprint із `main`, яка вже містить [render.yaml](../../render.yaml). Після початкового деплою використай окремий демонстраційний PR для перевірки блокування мерджу й автоматичного оновлення публічного стейджингу. Blueprint створює вебсервіс і PostgreSQL із планом `free`. Використай робочий простір без доданого способу оплати, щоб у разі перевищення квот Render зупинив сервіс або нові збірки. [Render Blueprints](https://render.com/docs/infrastructure-as-code) · [Квоти Free](https://render.com/docs/free#monthly-usage-limits)
 4. Після зеленого CI в `main` відкрий Render **Events**. Зістав SHA події деплою, SHA у GitHub та відповідь `/version`. Перевір зовнішній URL у своїй консолі, замінивши домен і SHA значеннями з цих екранів.
 
 ```powershell
 node scripts/check-deployment.js 'https://<ім’я-сервісу>.onrender.com' '<повний SHA з GitHub>'
 ```
 
-На першій публікації схема створюється автоматично. Для доступу до API бронювання у терміналі сервісу один раз встанови три окремі довгі паролі тестових акаунтів. Команди нижче читають значення без показу на екрані й видаляють їх із середовища оболонки після seed.
+Після 15 хвилин без запитів вебсервіс засинає. Перед демонстрацією відкрий `/health` і дочекайся відповіді `200`, тоді запусти перевірку SHA. Безкоштовна PostgreSQL має 1 ГБ сховища й діє 30 днів від створення. Створи її достатньо близько до захисту. [Обмеження Render Free](https://render.com/docs/free)
 
-```bash
-read -rsp 'Guest password: ' STAGING_GUEST_PASSWORD; echo
-read -rsp 'Second guest password: ' STAGING_GUEST2_PASSWORD; echo
-read -rsp 'Admin password: ' STAGING_ADMIN_PASSWORD; echo
-export STAGING_GUEST_PASSWORD STAGING_GUEST2_PASSWORD STAGING_ADMIN_PASSWORD
-node scripts/db.js seed:staging
-unset STAGING_GUEST_PASSWORD STAGING_GUEST2_PASSWORD STAGING_ADMIN_PASSWORD
+### Окремий seed на Render Free
+
+Схема створюється під час старту контейнера. Для початкового наповнення один раз запусти на своєму комп’ютері `seed:staging` після успішної відповіді `/health`. У Render відкрий **PostgreSQL → Info → Networking**, тимчасово додай лише свою публічну IPv4-адресу з маскою `/32` і скопіюй **External Database URL**. Після прогону видали тимчасовий запис із allowlist і поверни порожній список. API використовує внутрішню адресу з Blueprint. [Доступ до Render Postgres](https://render.com/docs/postgresql-creating-connecting#restricting-external-access)
+
+У PowerShell 7 з кореня проєкту виконай команди нижче. Уведи External Database URL і три різні паролі завдовжки щонайменше 16 символів. Значення вводяться без показу на екрані. Підключення перевіряє сертифікат і ім’я хоста через TLS.
+
+```powershell
+& {
+    $inputs = 'DATABASE_URL', 'STAGING_GUEST_PASSWORD', 'STAGING_GUEST2_PASSWORD', 'STAGING_ADMIN_PASSWORD'
+    $previous = @{}
+    try {
+        foreach ($name in $inputs) {
+            $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+            [Environment]::SetEnvironmentVariable($name, (Read-Host -MaskInput $name), 'Process')
+        }
+        $dbUrl = [UriBuilder]::new($env:DATABASE_URL)
+        if ($dbUrl.Scheme -notin 'postgres', 'postgresql' -or $dbUrl.Host -notlike '*.render.com') {
+            throw 'Введи External Database URL з Render.'
+        }
+        $dbUrl.Query = 'sslmode=verify-full'
+        $env:DATABASE_URL = $dbUrl.Uri.AbsoluteUri
+        node scripts/db.js seed:staging
+        if ($LASTEXITCODE -ne 0) { throw 'Seed завершився з помилкою.' }
+    } finally {
+        foreach ($name in $previous.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process')
+        }
+    }
+}
 ```
 
-Тестові логіни — `guest@example.test`, `guest2@example.test`, `admin@example.test`. Команда повторювана і зберігає вже наявні записи. Паролі передай викладачеві приватно, якщо на захисті треба ввійти.
+Прогін успішний, коли з’явився лог `db.command.success` для `seed:staging`. Тестові логіни — `guest@example.test`, `guest2@example.test`, `admin@example.test`. Повторний seed зберігає наявні записи.
 
 ## Докази для захисту
 

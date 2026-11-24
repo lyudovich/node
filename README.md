@@ -4,13 +4,9 @@
 
 ## Лабораторна 4
 
-`npm.cmd run verify` і `npm.cmd run test:lab03` відтворюють основні перевірки CI. Для запуску контейнера, перевірки `/version` і налаштування автоматичного деплою на безкоштовному Render дивись [інструкцію лабораторної 4](tasks/04/run.md).
-
-[Критерії](tasks/04/spec.md) · [Результати перевірок](tasks/04/verification.md) · [ADR про CI/CD](adr/0005-lab04-ci-and-staging.md)
+`npm.cmd run verify` і `npm.cmd run test:lab03` відтворюють основні перевірки CI.
 
 ## Лабораторна 3
-
-Запусти Docker Desktop і виконай команди в PowerShell із кореня репозиторію.
 
 ```powershell
 npm.cmd ci
@@ -24,8 +20,6 @@ npm.cmd run mutation
 
 ## Запуск колекції Postman
 
-Відкрий PowerShell у корені репозиторію. Потрібні Git, Postman CLI та Node.js 20 від 20.19, 22 від 22.13 або 24+. Команда `npm.cmd ci` встановлює залежності й підключає Git hooks.
-
 ### Статичні дані
 
 ```powershell
@@ -36,8 +30,6 @@ npm.cmd run demo:postman
 Команда сама запускає API на вільному локальному порту, виконує колекцію й завершує сервер. Успішний прогін має **20 перевірок і 0 помилок**. Підказка `postman login` стосується публікації звіту в хмарі.
 
 ### PostgreSQL
-
-Запусти Docker Desktop і підготуй локальну демонстраційну БД.
 
 ```powershell
 npm.cmd run db:up

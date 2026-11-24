@@ -8,7 +8,7 @@
 npm.cmd ci
 npm.cmd run verify
 npm.cmd run test:lab03
-$baseSha = git rev-parse codex/lab-03-testing
+$baseSha = git rev-parse lab-03-testing
 $headSha = git rev-parse HEAD
 node scripts/check-commits.js $baseSha $headSha
 ```

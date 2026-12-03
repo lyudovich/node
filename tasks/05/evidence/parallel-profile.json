@@ -1,0 +1,112 @@
+{
+  "mode": "profile",
+  "revision": "8769688ff0439e7abb58a76d4f710a022c5b89f1",
+  "users": 12,
+  "iterations": 20,
+  "repeats": 1,
+  "host": {
+    "node": "v20.19.5",
+    "os": "win32",
+    "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+    "logicalCpus": 8
+  },
+  "runs": [
+    {
+      "startEpoch": 1795502692210,
+      "endEpoch": 1795502703546,
+      "seconds": 11.34,
+      "requests": 2172,
+      "requestsPerSecond": 191.6,
+      "generatorCpuPercentOfOneCore": 39.83,
+      "errors": {},
+      "latency": {
+        "all": {
+          "count": 2172,
+          "p50": 32.57,
+          "p95": 202.03,
+          "p99": 290.4,
+          "averageResponseBytes": 14213
+        },
+        "login": {
+          "count": 240,
+          "p50": 195.14,
+          "p95": 305.58,
+          "p99": 381.94,
+          "averageResponseBytes": 124
+        },
+        "availability": {
+          "count": 1200,
+          "p50": 19.16,
+          "p95": 84.41,
+          "p99": 148.12,
+          "averageResponseBytes": 110
+        },
+        "guestList": {
+          "count": 240,
+          "p50": 22.37,
+          "p95": 85.28,
+          "p99": 145.22,
+          "averageResponseBytes": 58655
+        },
+        "create": {
+          "count": 240,
+          "p50": 83.25,
+          "p95": 175.32,
+          "p99": 195.34,
+          "averageResponseBytes": 235
+        },
+        "cancel": {
+          "count": 240,
+          "p50": 43.66,
+          "p95": 109.24,
+          "p99": 146.91,
+          "averageResponseBytes": 235
+        },
+        "adminList": {
+          "count": 12,
+          "p50": 200.57,
+          "p95": 270.22,
+          "p99": 270.22,
+          "averageResponseBytes": 1376486
+        }
+      },
+      "app": {
+        "samples": 21,
+        "sampledMs": 10690.08,
+        "cpuMs": 20875.39,
+        "cpuPercentOfOneCore": 195.28,
+        "mainLoopActivePercent": 92.44,
+        "peakRssMiB": 216.73,
+        "maxWindowP99LoopMs": 130.35
+      },
+      "database": {
+        "readMs": 0.12,
+        "writeMs": 1.02,
+        "bufferHits": 59373,
+        "blocksRead": 5
+      }
+    }
+  ],
+  "target": {
+    "node": "v22.23.5",
+    "postgres": "17.12",
+    "docker": "29.9.2",
+    "apiCpuLimit": 2,
+    "apiMemoryLimitMiB": 512
+  },
+  "cpuProfile": {
+    "mainThreadNonIdleMs": 11515.95,
+    "scryptSyncOnStackMs": 46.9,
+    "scryptSyncShareOfNonIdlePercent": 0.41,
+    "topSelfMs": {
+      "(idle)": 13607.94,
+      "(garbage collector)": 1303.84,
+      "writev": 1036.06,
+      "writeUtf8String": 1010.22,
+      "(program)": 639.39,
+      "(anonymous)": 509.74,
+      "asBooking": 366.92,
+      "json": 264.1
+    }
+  }
+}

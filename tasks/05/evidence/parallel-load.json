@@ -1,0 +1,247 @@
+{
+  "mode": "load",
+  "revision": "8769688ff0439e7abb58a76d4f710a022c5b89f1",
+  "users": 12,
+  "iterations": 20,
+  "repeats": 3,
+  "host": {
+    "node": "v20.19.5",
+    "os": "win32",
+    "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+    "logicalCpus": 8
+  },
+  "runs": [
+    {
+      "startEpoch": 1795502619732,
+      "endEpoch": 1795502633639,
+      "seconds": 13.91,
+      "requests": 2172,
+      "requestsPerSecond": 156.18,
+      "generatorCpuPercentOfOneCore": 31.34,
+      "errors": {},
+      "latency": {
+        "all": {
+          "count": 2172,
+          "p50": 53.77,
+          "p95": 233.49,
+          "p99": 343.01,
+          "averageResponseBytes": 14216
+        },
+        "login": {
+          "count": 240,
+          "p50": 216.6,
+          "p95": 361.12,
+          "p99": 519.78,
+          "averageResponseBytes": 124
+        },
+        "availability": {
+          "count": 1200,
+          "p50": 33.06,
+          "p95": 97.65,
+          "p99": 139.93,
+          "averageResponseBytes": 110
+        },
+        "guestList": {
+          "count": 240,
+          "p50": 39.99,
+          "p95": 106.75,
+          "p99": 126.63,
+          "averageResponseBytes": 58655
+        },
+        "create": {
+          "count": 240,
+          "p50": 88.09,
+          "p95": 186.27,
+          "p99": 233.49,
+          "averageResponseBytes": 235
+        },
+        "cancel": {
+          "count": 240,
+          "p50": 74.11,
+          "p95": 155.3,
+          "p99": 203.27,
+          "averageResponseBytes": 235
+        },
+        "adminList": {
+          "count": 12,
+          "p50": 215.87,
+          "p95": 401.34,
+          "p99": 401.34,
+          "averageResponseBytes": 1377140
+        }
+      },
+      "app": {
+        "samples": 27,
+        "sampledMs": 13723.56,
+        "cpuMs": 26459.6,
+        "cpuPercentOfOneCore": 192.8,
+        "mainLoopActivePercent": 77.4,
+        "peakRssMiB": 212.18,
+        "maxWindowP99LoopMs": 144.57
+      },
+      "database": {
+        "readMs": 0.07,
+        "writeMs": 1.1,
+        "bufferHits": 64040,
+        "blocksRead": 5
+      }
+    },
+    {
+      "startEpoch": 1795502638055,
+      "endEpoch": 1795502653343,
+      "seconds": 15.29,
+      "requests": 2172,
+      "requestsPerSecond": 142.07,
+      "generatorCpuPercentOfOneCore": 20.85,
+      "errors": {},
+      "latency": {
+        "all": {
+          "count": 2172,
+          "p50": 56.29,
+          "p95": 277.99,
+          "p99": 430.8,
+          "averageResponseBytes": 14218
+        },
+        "login": {
+          "count": 240,
+          "p50": 219.16,
+          "p95": 395.68,
+          "p99": 881.89,
+          "averageResponseBytes": 124
+        },
+        "availability": {
+          "count": 1200,
+          "p50": 30.14,
+          "p95": 125.3,
+          "p99": 239.6,
+          "averageResponseBytes": 110
+        },
+        "guestList": {
+          "count": 240,
+          "p50": 43.4,
+          "p95": 114.76,
+          "p99": 194.62,
+          "averageResponseBytes": 58655
+        },
+        "create": {
+          "count": 240,
+          "p50": 86.93,
+          "p95": 211.15,
+          "p99": 385.17,
+          "averageResponseBytes": 235
+        },
+        "cancel": {
+          "count": 240,
+          "p50": 73.57,
+          "p95": 201.63,
+          "p99": 782.99,
+          "averageResponseBytes": 235
+        },
+        "adminList": {
+          "count": 12,
+          "p50": 224.65,
+          "p95": 498.95,
+          "p99": 498.95,
+          "averageResponseBytes": 1377476
+        }
+      },
+      "app": {
+        "samples": 29,
+        "sampledMs": 14794.78,
+        "cpuMs": 25517.15,
+        "cpuPercentOfOneCore": 172.47,
+        "mainLoopActivePercent": 65.35,
+        "peakRssMiB": 215.45,
+        "maxWindowP99LoopMs": 189.92
+      },
+      "database": {
+        "readMs": 0,
+        "writeMs": 1.11,
+        "bufferHits": 66699,
+        "blocksRead": 0
+      }
+    },
+    {
+      "startEpoch": 1795502657457,
+      "endEpoch": 1795502668872,
+      "seconds": 11.41,
+      "requests": 2172,
+      "requestsPerSecond": 190.28,
+      "generatorCpuPercentOfOneCore": 25.73,
+      "errors": {},
+      "latency": {
+        "all": {
+          "count": 2172,
+          "p50": 28.43,
+          "p95": 229.69,
+          "p99": 321.98,
+          "averageResponseBytes": 14212
+        },
+        "login": {
+          "count": 240,
+          "p50": 201.74,
+          "p95": 316.02,
+          "p99": 546.63,
+          "averageResponseBytes": 124
+        },
+        "availability": {
+          "count": 1200,
+          "p50": 17.19,
+          "p95": 81.03,
+          "p99": 232.96,
+          "averageResponseBytes": 110
+        },
+        "guestList": {
+          "count": 240,
+          "p50": 20.14,
+          "p95": 84.04,
+          "p99": 243.12,
+          "averageResponseBytes": 58655
+        },
+        "create": {
+          "count": 240,
+          "p50": 71.42,
+          "p95": 137.21,
+          "p99": 294.04,
+          "averageResponseBytes": 235
+        },
+        "cancel": {
+          "count": 240,
+          "p50": 42.69,
+          "p95": 99.17,
+          "p99": 236.38,
+          "averageResponseBytes": 235
+        },
+        "adminList": {
+          "count": 12,
+          "p50": 205.73,
+          "p95": 829.46,
+          "p99": 829.46,
+          "averageResponseBytes": 1376373
+        }
+      },
+      "app": {
+        "samples": 21,
+        "sampledMs": 10830.66,
+        "cpuMs": 20365.28,
+        "cpuPercentOfOneCore": 188.03,
+        "mainLoopActivePercent": 79.52,
+        "peakRssMiB": 215.46,
+        "maxWindowP99LoopMs": 321.65
+      },
+      "database": {
+        "readMs": 0,
+        "writeMs": 1.99,
+        "bufferHits": 65473,
+        "blocksRead": 0
+      }
+    }
+  ],
+  "target": {
+    "node": "v22.23.5",
+    "postgres": "17.12",
+    "docker": "29.9.2",
+    "apiCpuLimit": 2,
+    "apiMemoryLimitMiB": 512
+  }
+}

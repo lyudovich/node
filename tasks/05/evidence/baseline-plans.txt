@@ -1,0 +1,75 @@
+Fixture counts (accounts, rooms, bookings)
+27|3|6000
+Booking indexes
+bookings_guest_created|CREATE INDEX bookings_guest_created ON public.bookings USING btree (guest_id, created_at DESC)
+bookings_guest_key|CREATE UNIQUE INDEX bookings_guest_key ON public.bookings USING btree (guest_id, idempotency_key)
+bookings_pkey|CREATE UNIQUE INDEX bookings_pkey ON public.bookings USING btree (id)
+bookings_room_nights|CREATE INDEX bookings_room_nights ON public.bookings USING gist (room_id, daterange(check_in, check_out, '[)'::text)) WHERE (status = 'confirmed'::text)
+Account lookup
+Seq Scan on accounts  (cost=0.00..1.34 rows=1 width=131) (actual time=0.012..0.014 rows=1 loops=1)
+  Filter: (email = 'perf-1@example.test'::text)
+  Rows Removed by Filter: 26
+  Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.345 ms
+Execution Time: 0.026 ms
+Availability
+Sort  (cost=20.95..20.95 rows=1 width=13) (actual time=0.582..0.583 rows=3 loops=1)
+  Sort Key: r.number
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=31
+  ->  Nested Loop Anti Join  (cost=0.15..20.94 rows=1 width=13) (actual time=0.521..0.543 rows=3 loops=1)
+        Buffers: shared hit=28
+        ->  Seq Scan on rooms r  (cost=0.00..1.03 rows=3 width=13) (actual time=0.007..0.008 rows=3 loops=1)
+              Buffers: shared hit=1
+        ->  Index Scan using bookings_room_nights on bookings b  (cost=0.15..55.13 rows=16 width=9) (actual time=0.176..0.176 rows=0 loops=3)
+              Index Cond: ((room_id = r.id) AND (daterange(check_in, check_out, '[)'::text) && '[2090-01-01,2090-01-02)'::daterange))
+              Buffers: shared hit=27
+Planning:
+  Buffers: shared hit=58
+Planning Time: 0.561 ms
+Execution Time: 0.622 ms
+Guest list
+Sort  (cost=118.45..119.07 rows=250 width=126) (actual time=0.909..0.920 rows=250 loops=1)
+  Sort Key: b.created_at DESC, b.id
+  Sort Method: quicksort  Memory: 52kB
+  Buffers: shared hit=100
+  ->  Hash Join  (cost=11.29..108.49 rows=250 width=126) (actual time=0.149..0.684 rows=250 loops=1)
+        Hash Cond: (b.room_id = r.id)
+        Buffers: shared hit=94
+        ->  Bitmap Heap Scan on bookings b  (cost=10.22..103.34 rows=250 width=66) (actual time=0.059..0.260 rows=250 loops=1)
+              Recheck Cond: (guest_id = 'perf-1'::text)
+              Heap Blocks: exact=90
+              Buffers: shared hit=93
+              ->  Bitmap Index Scan on bookings_guest_created  (cost=0.00..10.16 rows=250 width=0) (actual time=0.038..0.038 rows=250 loops=1)
+                    Index Cond: (guest_id = 'perf-1'::text)
+                    Buffers: shared hit=3
+        ->  Hash  (cost=1.03..1.03 rows=3 width=13) (actual time=0.020..0.021 rows=3 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              Buffers: shared hit=1
+              ->  Seq Scan on rooms r  (cost=0.00..1.03 rows=3 width=13) (actual time=0.008..0.009 rows=3 loops=1)
+                    Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=34
+Planning Time: 0.465 ms
+Execution Time: 1.030 ms
+Admin list
+Sort  (cost=625.59..640.59 rows=6000 width=126) (actual time=10.038..10.445 rows=6000 loops=1)
+  Sort Key: b.created_at DESC, b.id
+  Sort Method: quicksort  Memory: 849kB
+  Buffers: shared hit=91
+  ->  Hash Join  (cost=1.07..249.07 rows=6000 width=126) (actual time=0.096..7.138 rows=6000 loops=1)
+        Hash Cond: (b.room_id = r.id)
+        Buffers: shared hit=91
+        ->  Seq Scan on bookings b  (cost=0.00..150.00 rows=6000 width=66) (actual time=0.008..0.614 rows=6000 loops=1)
+              Buffers: shared hit=90
+        ->  Hash  (cost=1.03..1.03 rows=3 width=13) (actual time=0.036..0.038 rows=3 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              Buffers: shared hit=1
+              ->  Seq Scan on rooms r  (cost=0.00..1.03 rows=3 width=13) (actual time=0.019..0.020 rows=3 loops=1)
+                    Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.220 ms
+Execution Time: 11.685 ms

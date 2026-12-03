@@ -43,7 +43,7 @@ try {
           '/d',
           '/s',
           '/c',
-          'postman.cmd collection run postman/hotel-booking-lab-02.postman_collection.json --env-var baseUrl=' +
+          'postman collection run postman/hotel-booking-lab-02.postman_collection.json --env-var baseUrl=' +
             baseUrl +
             ' --no-report-events',
         ]

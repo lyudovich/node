@@ -49,8 +49,6 @@ npm.cmd run start:memory
 postman collection run postman/hotel-booking-lab-02.postman_collection.json --no-report-events
 ```
 
-Після прогону натисни **`Ctrl+C` у терміналі, де запущено API**. Дочекайся запрошення PowerShell, перш ніж запускати інший режим на тому самому порту. Перевірку PID фонового сервера, інший HTTP-порт і роботу з логами описано в [інструкції другої лабораторної](tasks/02/run.md).
-
 Команда `npm.cmd run verify` запускає перевірку форматування, лінтер, тести й збірку.
 
 ## Лабораторна 1

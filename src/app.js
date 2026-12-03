@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createRoutes } from './http/routes.js';
 import { sendError } from './http/response.js';
+import { passwordVerification } from './modules/accounts/passwords.js';
 import { createMemoryRepositories } from './repositories/memory.js';
 import { currentContext, runProcess } from './runtime/context.js';
 import { createLogger } from './runtime/logger.js';
@@ -12,6 +13,7 @@ import { createLogger } from './runtime/logger.js';
  *   logger?: import('./contracts.js').Logger;
  *   commitSha?: string | null;
  *   checkReady?: () => Promise<unknown>;
+ *   passwords?: import('./contracts.js').PasswordVerification;
  * }} [options]
  */
 export function createApp({
@@ -20,8 +22,13 @@ export function createApp({
   logger = createLogger(),
   commitSha = null,
   checkReady,
+  passwords = passwordVerification,
 } = {}) {
-  const route = createRoutes(repositories, clock, { commitSha, checkReady });
+  const route = createRoutes(repositories, clock, {
+    commitSha,
+    checkReady,
+    passwords,
+  });
   return createServer((request, response) => {
     void runProcess(async () => {
       const context = currentContext();

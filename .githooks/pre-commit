@@ -1,5 +1,2 @@
 #!/bin/sh
-set -eu
-
-cd "$(git rev-parse --show-toplevel)"
-npm run verify:staged
+exec node scripts/verify-staged.js --format-only

@@ -8,3 +8,9 @@
 !db/migrations/**
 !scripts/
 !scripts/db.js
+!packages/
+!packages/password-verifier/
+!packages/password-verifier/package.json
+!packages/password-verifier/tsconfig.json
+!packages/password-verifier/src/
+!packages/password-verifier/src/**

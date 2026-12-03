@@ -1,3 +1,10 @@
+import type { PasswordVerifier } from '../packages/password-verifier/dist/index.js';
+
+export type PasswordVerification = {
+  verifier: PasswordVerifier;
+  fallbackHash: string;
+};
+
 export type Role = 'guest' | 'admin';
 export type Actor = { id: string; email: string; role: Role };
 export type Account = Actor & { passwordHash: string };

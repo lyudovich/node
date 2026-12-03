@@ -5,3 +5,4 @@ coverage/
 .env.*
 .stryker-tmp/
 reports/mutation/
+reports/performance/

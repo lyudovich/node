@@ -1,9 +1,18 @@
+FROM node:22-bookworm-slim AS build-password-verifier
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY packages/password-verifier ./packages/password-verifier
+RUN npm run build:password-verifier
+
 FROM node:22-bookworm-slim
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 
+COPY --from=build-password-verifier /app/packages/password-verifier/dist ./packages/password-verifier/dist
+COPY packages/password-verifier/package.json ./packages/password-verifier/package.json
 COPY src ./src
 COPY db/migrations ./db/migrations
 COPY scripts/db.js ./scripts/db.js

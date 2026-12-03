@@ -1,11 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { AppError } from '../../runtime/errors.js';
 import { currentContext } from '../../runtime/context.js';
-import { checkPassword, hashPassword } from './passwords.js';
 
-/** @import { Repositories, Role } from '../../contracts.js' */
-
-const fallbackHash = hashPassword('invalid-account-password');
+/** @import { PasswordVerification, Repositories, Role } from '../../contracts.js' */
 const sessionHours = 12;
 
 /** @param {string} token */
@@ -25,8 +22,16 @@ export function requireActor(role) {
   return actor;
 }
 
-/** @param {Repositories['accounts']} accounts @param {() => number} clock */
-export function createAccountService(accounts, clock) {
+/**
+ * @param {Repositories['accounts']} accounts
+ * @param {() => number} clock
+ * @param {PasswordVerification} passwords
+ */
+export function createAccountService(
+  accounts,
+  clock,
+  { verifier, fallbackHash },
+) {
   return {
     /** @param {Record<string, unknown>} body */
     async login({ email, password }) {
@@ -41,7 +46,7 @@ export function createAccountService(accounts, clock) {
         throw new AppError('INVALID_INPUT', 'Provide an email and password.');
       }
       const account = await accounts.findByEmail(email.trim().toLowerCase());
-      const matches = checkPassword(
+      const matches = await verifier.verify(
         password,
         account?.passwordHash ?? fallbackHash,
       );

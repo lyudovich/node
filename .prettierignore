@@ -1,6 +1,8 @@
 node_modules/
 dist/
+packages/*/dist/
 coverage/
 package-lock.json
 .stryker-tmp/
 reports/mutation/
+reports/performance/

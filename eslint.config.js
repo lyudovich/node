@@ -4,6 +4,7 @@ export default [
   {
     ignores: [
       'dist/**',
+      'packages/*/dist/**',
       'coverage/**',
       '.stryker-tmp/**',
       'reports/mutation/**',

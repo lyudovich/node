@@ -12,10 +12,18 @@ import { json, readBody } from './response.js';
 /**
  * @param {import('../contracts.js').Repositories} repositories
  * @param {() => number} clock
- * @param {{ commitSha: string | null; checkReady?: () => Promise<unknown> }} deployment
+ * @param {{ commitSha: string | null; checkReady?: () => Promise<unknown>; passwords: import('../contracts.js').PasswordVerification }} options
  */
-export function createRoutes(repositories, clock, { commitSha, checkReady }) {
-  const accounts = createAccountService(repositories.accounts, clock);
+export function createRoutes(
+  repositories,
+  clock,
+  { commitSha, checkReady, passwords },
+) {
+  const accounts = createAccountService(
+    repositories.accounts,
+    clock,
+    passwords,
+  );
   const bookings = createBookingService(repositories.bookings, clock);
   const settings = createSettingsService(repositories.settings);
 

@@ -31,7 +31,7 @@ $env:PORT = '3012'
 npm.cmd run start:memory
 ```
 
-Для PostgreSQL підготуй БД за попереднім розділом і заміни команду на `$env:PORT = '3012'; npm.cmd start`. Перевірка готовності за [`/health`](http://127.0.0.1:3012/health). Очікувана відповідь — `{"status":"ok"}`.
+Для PostgreSQL підготувати БД за попереднім розділом і замінити команду на `$env:PORT = '3012'; npm.cmd start`. Перевірка готовності за [`/health`](http://127.0.0.1:3012/health). Очікувана відповідь — `{"status":"ok"}`.
 
 ```sh
 postman collection run postman/hotel-booking-lab-02.postman_collection.json --no-report-events

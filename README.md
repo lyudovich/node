@@ -4,7 +4,12 @@
 
 ## Лабораторна 4
 
-`npm.cmd run verify` і `npm.cmd run test:lab03` відтворюють основні перевірки CI.
+```sh
+npm.cmd run verify
+npm.cmd run test:lab03
+```
+
+`verify` перевіряє форматування, лінт, швидкі тести й збірку. `test:lab03` запускає окремі PostgreSQL та Postman E2E-перевірки. Докладніше — [інструкція запуску](tasks/04/run.md) і [результати перевірок](tasks/04/verification.md).
 
 ## Лабораторна 3
 

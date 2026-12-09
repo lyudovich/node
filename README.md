@@ -6,38 +6,38 @@
 
 ### Статичні дані
 
-```powershell
-npm.cmd ci
-npm.cmd run demo:postman
+```sh
+npm ci
+npm run demo:postman
 ```
 
 Команда сама запускає API на вільному локальному порту, виконує колекцію й завершує сервер. Успішний прогін має **20 перевірок і 0 помилок**. Підказка `postman login` стосується публікації звіту в хмарі.
 
 ### PostgreSQL
 
-```powershell
-npm.cmd run db:up
-npm.cmd run db:migrate
-npm.cmd run db:seed
-npm.cmd run demo:postman:postgres
+```sh
+npm run db:up
+npm run db:migrate
+npm run db:seed
+npm run demo:postman:postgres
 ```
 
-Postman виконує ті самі 20 перевірок. Після прогону API завершується автоматично. Команда `npm.cmd run db:down` зупиняє PostgreSQL і зберігає дані в томі Docker.
+Postman виконує ті самі 20 перевірок. Після прогону API завершується автоматично. Команда `npm run db:down` зупиняє PostgreSQL і зберігає дані в томі Docker.
 
 ## Ручний запуск для перегляду логів
 
-```powershell
+```sh
 $env:PORT = '3012'
 npm.cmd run start:memory
 ```
 
-Для PostgreSQL підготуй БД за попереднім розділом і заміни останній рядок на `npm.cmd start`. Перевірка готовності за [`/health`](http://127.0.0.1:3012/health). Очікувана відповідь — `{"status":"ok"}`.
+Для PostgreSQL підготуй БД за попереднім розділом і заміни команду на `$env:PORT = '3012'; npm.cmd start`. Перевірка готовності за [`/health`](http://127.0.0.1:3012/health). Очікувана відповідь — `{"status":"ok"}`.
 
-```powershell
+```sh
 postman collection run postman/hotel-booking-lab-02.postman_collection.json --no-report-events
 ```
 
-Команда `npm.cmd run verify` запускає перевірку форматування, лінтер, тести й збірку.
+Команда `npm run verify` запускає перевірку форматування, лінтер, тести й збірку. На Windows у PowerShell можна використовувати `npm.cmd`, якщо команда `npm` заблокована політикою виконання. Кнопки запуску в IDE виконують команди в налаштованому терміналі PowerShell.
 
 ## Лабораторна 1
 

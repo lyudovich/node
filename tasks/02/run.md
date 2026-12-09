@@ -1,16 +1,16 @@
 # Локальний запуск лабораторної роботи 2
 
-Потрібні Node.js і npm з README, Docker Desktop для PostgreSQL і Postman CLI для колекції. Виконуй команди з кореня репозиторію. У прикладах ручного запуску API слухає порт 3012. PostgreSQL Compose доступна лише з localhost на порту 55432.
+Потрібні Node.js і npm з README, Docker Desktop для PostgreSQL і Postman CLI для колекції. Виконуй команди з кореня репозиторію в PowerShell. У прикладах ручного запуску API слухає порт 3012. PostgreSQL Compose доступна лише з localhost на порту 55432.
 
 ## Запуск колекції однією командою
 
 З кореня репозиторію виконай:
 
-```powershell
-npm.cmd run demo:postman
+```sh
+npm run demo:postman
 ```
 
-Команда запускає API зі статичними даними на вільному локальному порту, проганяє колекцію й звільняє порт. Після підготовки демонстраційної БД команда `npm.cmd run demo:postman:postgres` виконує такий самий прогін на PostgreSQL. Обидві команди повертають код завершення Postman. Успішний прогін має 20 перевірок і 0 помилок.
+Команда запускає API зі статичними даними на вільному локальному порту, проганяє колекцію й звільняє порт. Після підготовки демонстраційної БД команда `npm run demo:postman:postgres` виконує такий самий прогін на PostgreSQL. Обидві команди повертають код завершення Postman. Успішний прогін має 20 перевірок і 0 помилок.
 
 ## Ручний запуск
 
@@ -18,11 +18,11 @@ npm.cmd run demo:postman
 
 ## PostgreSQL
 
-```powershell
-npm.cmd ci
-npm.cmd run db:up
-npm.cmd run db:migrate
-npm.cmd run db:seed
+```sh
+npm ci
+npm run db:up
+npm run db:migrate
+npm run db:seed
 $env:PORT = '3012'
 npm.cmd start
 ```
@@ -31,7 +31,7 @@ npm.cmd start
 
 ## Статичні дані
 
-```powershell
+```sh
 $env:PORT = '3012'
 npm.cmd run start:memory
 ```
@@ -42,7 +42,7 @@ npm.cmd run start:memory
 
 У другому терміналі виконай:
 
-```powershell
+```sh
 postman collection run postman/hotel-booking-lab-02.postman_collection.json --no-report-events
 ```
 

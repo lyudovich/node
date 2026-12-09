@@ -2,12 +2,12 @@
 
 Запусти API на порту 3012 і виконай в іншому терміналі Postman-колекцію для цієї лабораторної.
 
-```powershell
+```sh
 $env:PORT = '3012'
 npm.cmd start
 ```
 
-```powershell
+```sh
 postman collection run postman/hotel-booking-lab-02.postman_collection.json --no-report-events
 ```
 

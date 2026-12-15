@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    name: Conventional Commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '22'
+      - name: Check every PR commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-commits.js "$BASE_SHA" "$HEAD_SHA"
+
+  quality:
+    name: Build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - name: Install Postman CLI
+        run: |
+          curl -fsSL https://dl-cli.pstmn.io/install/unix.sh -o "$RUNNER_TEMP/postman-install.sh"
+          POSTMAN_CLI_NO_MODIFY_PATH=1 sh "$RUNNER_TEMP/postman-install.sh" --prefix "$RUNNER_TEMP/postman"
+          echo "$RUNNER_TEMP/postman/bin" >> "$GITHUB_PATH"
+      - run: npm run test:lab03
+
+  image:
+    name: Runtime image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      APP_COMMIT_SHA: ${{ github.sha }}
+      COMPOSE_PROJECT_NAME: hotel-booking-ci-image
+      COMPOSE_FILE: compose.yaml:compose.staging.yaml
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: '22'
+      - name: Start image with an empty test database
+        run: docker compose up --build --wait --wait-timeout 90
+      - name: Check readiness and commit SHA
+        run: node scripts/check-deployment.js http://127.0.0.1:13004 "$APP_COMMIT_SHA"
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Remove isolated test resources
+        if: always()
+        run: docker compose down --volumes

@@ -90,7 +90,7 @@ try {
   console.log('1. Unit та HTTP-тести на статичних даних');
   const memoryEnv = { ...process.env };
   delete memoryEnv.LAB02_TEST_DATABASE_URL;
-  await run(process.execPath, ['--test', 'test'], memoryEnv);
+  await run(process.execPath, ['--test'], memoryEnv);
 
   console.log('2. Інтеграція HTTP і PostgreSQL');
   databaseRequested = true;

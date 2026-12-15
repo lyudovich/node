@@ -1,0 +1,755 @@
+{
+  "info": {
+    "name": "Hotel Booking Lab 02",
+    "description": "Local demonstration with prepared demo accounts. The run creates and cancels a booking, then restores the demo policy.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3012"
+    },
+    {
+      "key": "guestEmail",
+      "value": "guest@example.test"
+    },
+    {
+      "key": "guestPassword",
+      "value": "Guest-demo-2026!"
+    },
+    {
+      "key": "otherEmail",
+      "value": "guest2@example.test"
+    },
+    {
+      "key": "otherPassword",
+      "value": "Guest2-demo-2026!"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.test"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin-demo-2026!"
+    },
+    {
+      "key": "checkIn",
+      "value": "2039-02-19"
+    },
+    {
+      "key": "checkOut",
+      "value": "2039-02-21"
+    }
+  ],
+  "item": [
+    {
+      "name": "Guest signs in",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{guestEmail}}\",\n  \"password\": \"{{guestPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('requestKey', pm.variables.replaceIn('{{$guid}}'));",
+              "pm.collectionVariables.set('otherKey', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Guest signs in\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().user.role).to.eql('guest');",
+              "  pm.expect(pm.response.headers.get('X-Business-Process-Id')).to.match(/^[0-9a-f-]{36}$/);",
+              "});",
+              "pm.collectionVariables.set('guestToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator signs in",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator signs in\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().user.role).to.eql('admin');",
+              "});",
+              "pm.collectionVariables.set('adminToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Another guest signs in",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/session",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{otherEmail}}\",\n  \"password\": \"{{otherPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Another guest signs in\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().user.role).to.eql('guest');",
+              "});",
+              "pm.collectionVariables.set('otherToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest cannot change the policy",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings/cancellation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minimumCancellationHours\": 24\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Guest cannot change the policy\", function () {",
+              "  pm.response.to.have.status(403);",
+              "  pm.expect(pm.response.json().code).to.eql('FORBIDDEN');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator sets the initial 48 hours",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings/cancellation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minimumCancellationHours\": 48\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator sets the initial 48 hours\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().minimumCancellationHours).to.eql(48);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator reads the policy",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings/cancellation"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator reads the policy\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().minimumCancellationHours).to.eql(48);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid dates are rejected",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/rooms?checkIn=2039-02-30&checkOut=2039-03-03"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid dates are rejected\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  pm.expect(pm.response.json().code).to.eql('INVALID_INPUT');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest finds a room",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/rooms?checkIn={{checkIn}}&checkOut={{checkOut}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Guest finds a room\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().rooms.length).to.be.greaterThan(0);",
+              "});",
+              "pm.collectionVariables.set('roomId', pm.response.json().rooms[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest books the chosen room",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"checkIn\": \"{{checkIn}}\",\n  \"checkOut\": \"{{checkOut}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Guest books the chosen room\", function () {",
+              "  pm.response.to.have.status(201);",
+              "  var booking = pm.response.json().booking;",
+              "  pm.expect(booking.roomId).to.eql(pm.collectionVariables.get('roomId'));",
+              "  pm.expect(booking.status).to.eql('confirmed');",
+              "  pm.expect(booking.cancellationDeadlineAt).to.eql('2039-02-17T12:00:00.000Z');",
+              "});",
+              "pm.collectionVariables.set('bookingId', pm.response.json().booking.id);",
+              "pm.collectionVariables.set('deadline', pm.response.json().booking.cancellationDeadlineAt);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retry returns the same ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"checkIn\": \"{{checkIn}}\",\n  \"checkOut\": \"{{checkOut}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Retry returns the same ID\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().booking.id).to.eql(pm.collectionVariables.get('bookingId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reused key with changed dates is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{requestKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"checkIn\": \"{{checkIn}}\",\n  \"checkOut\": \"2039-02-24\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reused key with changed dates is rejected\", function () {",
+              "  pm.response.to.have.status(409);",
+              "  pm.expect(pm.response.json().code).to.eql('KEY_REUSED');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Another guest cannot book the same nights",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{otherKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"checkIn\": \"{{checkIn}}\",\n  \"checkOut\": \"{{checkOut}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Another guest cannot book the same nights\", function () {",
+              "  pm.response.to.have.status(409);",
+              "  pm.expect(pm.response.json().code).to.eql('ROOM_UNAVAILABLE');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Another guest cannot cancel a foreign booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Another guest cannot cancel a foreign booking\", function () {",
+              "  pm.response.to.have.status(404);",
+              "  pm.expect(pm.response.json().code).to.eql('NOT_FOUND');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator changes the limit to 24 hours",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings/cancellation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minimumCancellationHours\": 24\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator changes the limit to 24 hours\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().minimumCancellationHours).to.eql(24);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest sees their original deadline",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Guest sees their original deadline\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  var booking = pm.response.json().bookings.find(function (item) { return item.id === pm.collectionVariables.get('bookingId'); });",
+              "  pm.expect(booking.cancellationDeadlineAt).to.eql(pm.collectionVariables.get('deadline'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator sees the guest booking",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator sees the guest booking\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().bookings.some(function (booking) { return booking.id === pm.collectionVariables.get('bookingId'); })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest cancels their booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Guest cancels their booking\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().booking.status).to.eql('cancelled');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeated cancellation keeps the same state",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Repeated cancellation keeps the same state\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().booking.status).to.eql('cancelled');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Released room is available again",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/rooms?checkIn={{checkIn}}&checkOut={{checkOut}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Released room is available again\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().rooms.some(function (room) { return room.id === pm.collectionVariables.get('roomId'); })).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator restores the demo limit",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings/cancellation",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minimumCancellationHours\": 48\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator restores the demo limit\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().minimumCancellationHours).to.eql(48);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

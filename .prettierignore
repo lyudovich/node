@@ -3,3 +3,5 @@ dist/
 coverage/
 reports/
 package-lock.json
+.stryker-tmp/
+reports/

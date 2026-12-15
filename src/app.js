@@ -1,21 +1,50 @@
 import { createServer } from 'node:http';
+import { createRoutes } from './http/routes.js';
+import { sendError } from './http/response.js';
+import { createMemoryRepositories } from './repositories/memory.js';
+import { currentContext, runProcess } from './runtime/context.js';
+import { createLogger } from './runtime/logger.js';
 
-export function createApp() {
+/**
+ * @param {{
+ *   repositories?: import('./contracts.js').Repositories;
+ *   clock?: () => number;
+ *   logger?: import('./contracts.js').Logger;
+ *   commitSha?: string | null;
+ *   checkReady?: () => Promise<unknown>;
+ * }} [options]
+ */
+export function createApp({
+  repositories = createMemoryRepositories(),
+  clock = Date.now,
+  logger = createLogger(),
+  commitSha = null,
+  checkReady,
+} = {}) {
+  const route = createRoutes(repositories, clock, { commitSha, checkReady });
+
   return createServer((request, response) => {
-    if (request.method === 'GET' && request.url === '/') {
-      response.writeHead(302, { Location: '/health' });
-      response.end();
-      return;
-    }
+    void runProcess(async () => {
+      const context = currentContext();
 
-    response.setHeader('Content-Type', 'application/json; charset=utf-8');
+      response.setHeader('X-Business-Process-Id', context.id);
+      logger.info('http.request', { method: request.method });
 
-    if (request.method === 'GET' && request.url === '/health') {
-      response.end(JSON.stringify({ status: 'ok' }));
-      return;
-    }
+      try {
+        if (request.method === 'GET' && request.url === '/') {
+          response.writeHead(302, { Location: '/health' });
+          response.end();
+        } else {
+          await route(request, response);
+        }
+      } catch (error) {
+        sendError(response, error, logger);
+      }
 
-    response.statusCode = 404;
-    response.end(JSON.stringify({ error: 'Not found' }));
+      logger.info('http.response', {
+        status: response.statusCode,
+        actorId: context.actor?.id,
+      });
+    });
   });
 }

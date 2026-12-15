@@ -7,7 +7,8 @@ test(
   'start address opens the health check',
   { timeout: 5000 },
   async (context) => {
-    const server = createApp();
+    const commitSha = '0123456789abcdef0123456789abcdef01234567';
+    const server = createApp({ commitSha });
     context.after(
       () =>
         new Promise((resolve, reject) => {
@@ -30,5 +31,9 @@ test(
     assert.equal(response.status, 200);
     assert.equal(response.url, `${baseUrl}/health`);
     assert.deepEqual(await response.json(), { status: 'ok' });
+    const version = await fetch(`${baseUrl}/version`);
+    assert.equal(version.status, 200);
+    assert.equal(version.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await version.json(), { sha: commitSha });
   },
 );

@@ -1,0 +1,16 @@
+# Local staging and CI image smoke test.
+services:
+  db:
+    ports: !reset []
+  api:
+    build:
+      context: .
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-}
+    environment:
+      DATABASE_URL: postgresql://hotel_booking:hotel_booking_dev@db:5432/hotel_booking_lab02
+    ports:
+      - '127.0.0.1:${HOTEL_STAGE_PORT:-13004}:10000'
+    depends_on:
+      db:
+        condition: service_healthy

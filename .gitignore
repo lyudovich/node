@@ -1,5 +1,8 @@
 node_modules/
 dist/
 coverage/
+.idea/
 .env
 .env.*
+.stryker-tmp/
+reports/mutation/

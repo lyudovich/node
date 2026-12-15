@@ -35,6 +35,13 @@ docker @stage down --volumes
 
 Команда видаляє тестові дані проєкту `hotel-booking-lab04`. Для окремого seed на локальному стейджингу відкрий `docker @stage exec api bash`, задай три змінні `STAGING_GUEST_PASSWORD`, `STAGING_GUEST2_PASSWORD`, `STAGING_ADMIN_PASSWORD` і виконай `node scripts/db.js seed:staging`. Внутрішній `DATABASE_URL` уже задано в контейнері.
 
+## Перед запуском CI та створенням PR
+
+- Переконайся в GitHub у Settings → Actions → General, що GitHub Actions дозволені для репозиторію. Якщо вони вимкнені, workflow-файли в .github/workflows/ самі по собі не запускаються.
+- Відкрий пробний PR до main і дочекайся, поки GitHub покаже всі три перевірки: Conventional Commits, Build and tests, Runtime image.
+- Спочатку злий попередні лабораторні PR-и в порядку 2 → 3, якщо вони ще не злиті, потім онови гілку лабораторної 4 від main. Так PR лабораторної 4 не включатиме попередні роботи.
+- Імпортуй .github/rulesets/main.json лише після того, як GitHub уже показує назви required checks. Переконайся, що правило активне для main.
+
 ## GitHub і Render
 
 1. Для лабораторної 4 створи PR у `main` після включення робіт 1–3 до базової гілки. Workflow виконує `Conventional Commits`, `Build and tests` та `Runtime image`. Для push у `main` перевірка заголовків PR пропускається. Повторно перевіряються код, тести й образ фактичного коміту в `main`.

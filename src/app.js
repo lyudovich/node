@@ -22,16 +22,25 @@ export function createApp({
   checkReady,
 } = {}) {
   const route = createRoutes(repositories, clock, { commitSha, checkReady });
+
   return createServer((request, response) => {
     void runProcess(async () => {
       const context = currentContext();
+
       response.setHeader('X-Business-Process-Id', context.id);
       logger.info('http.request', { method: request.method });
+
       try {
-        await route(request, response);
+        if (request.method === 'GET' && request.url === '/') {
+          response.writeHead(302, { Location: '/health' });
+          response.end();
+        } else {
+          await route(request, response);
+        }
       } catch (error) {
         sendError(response, error, logger);
       }
+
       logger.info('http.response', {
         status: response.statusCode,
         actorId: context.actor?.id,

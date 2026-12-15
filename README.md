@@ -71,3 +71,15 @@ postman collection run postman/hotel-booking-lab-02.postman_collection.json --no
 - [Перевірки й аудит](tasks/02/verification.md)
 - [Колекція Postman](postman/hotel-booking-lab-02.postman_collection.json)
 - [ADR про базу даних](adr/0002-postgres-and-sql.md) і [контекст запиту](adr/0003-request-context.md)
+
+## Локальний запуск
+
+```sh
+npm ci
+npm run verify
+npm start
+```
+
+Відкрити [стартову адресу](http://127.0.0.1:3000/). Вона перенаправить на [`/health`](http://127.0.0.1:3000/health), де каркас повертає `{"status":"ok"}`. На Windows у PowerShell можна викликати `npm.cmd`, якщо виконання `npm.ps1` обмежено.
+
+Якщо порт `3000` уже зайнятий, сервер автоматично спробує наступний порт і виведе адресу в консолі. Щоб вибрати порт вручну в PowerShell, задайте `$env:PORT=3001` перед `npm.cmd start`.
